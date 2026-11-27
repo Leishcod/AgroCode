@@ -6,6 +6,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Legend,
   Line,
   LineChart,
   ReferenceLine,
@@ -19,14 +20,19 @@ import { ChartContainer } from '@/components/ui/chart';
 
 type PayoutCurveChartProps = {
   data: SimulationResult['payoutCurve'];
+  adaptedData: SimulationResult['adaptedPayoutCurve'];
   strikeMm: number;
   exitMm: number;
+  adaptedStrikeMm: number;
+  adaptedExitMm: number;
+  showAdapted: boolean;
 };
 
-export function PayoutCurveChart({ data, strikeMm, exitMm }: PayoutCurveChartProps) {
+export function PayoutCurveChart({ data, adaptedData, strikeMm, exitMm, adaptedStrikeMm, adaptedExitMm, showAdapted }: PayoutCurveChartProps) {
+  const chartData = data.map((entry, index) => ({ ...entry, adaptedPayout: adaptedData[index]?.payout }));
   return (
     <ChartContainer aria-label="Curva de pago según la precipitación acumulada" height={280}>
-      <LineChart data={data} margin={{ top: 12, right: 16, bottom: 8, left: 12 }}>
+      <LineChart data={chartData} margin={{ top: 12, right: 16, bottom: 8, left: 12 }}>
         <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
         <XAxis
           type="number"
@@ -45,6 +51,7 @@ export function PayoutCurveChart({ data, strikeMm, exitMm }: PayoutCurveChartPro
           tickLine={false}
           axisLine={false}
         />
+        {showAdapted && <Legend />}
         <Tooltip
           contentStyle={{ borderRadius: 12, borderColor: 'var(--border)', backgroundColor: 'var(--popover)', color: 'var(--popover-foreground)' }}
           labelFormatter={(value) => `Lluvia: ${formatMm(Number(value))}`}
@@ -52,15 +59,29 @@ export function PayoutCurveChart({ data, strikeMm, exitMm }: PayoutCurveChartPro
         />
         <ReferenceLine x={strikeMm} stroke="var(--chart-3)" strokeDasharray="4 4" />
         <ReferenceLine x={exitMm} stroke="var(--chart-5)" strokeDasharray="4 4" />
+        {showAdapted && <ReferenceLine x={adaptedStrikeMm} stroke="var(--chart-2)" strokeDasharray="2 4" />}
+        {showAdapted && <ReferenceLine x={adaptedExitMm} stroke="var(--chart-4)" strokeDasharray="2 4" />}
         <Line
           type="monotone"
           dataKey="payout"
-          name="Pago"
+          name="Pago base"
           stroke="var(--chart-1)"
           strokeWidth={2.5}
           dot={false}
           activeDot={{ r: 5 }}
         />
+        {showAdapted && (
+          <Line
+            type="monotone"
+            dataKey="adaptedPayout"
+            name="Pago con adaptación"
+            stroke="var(--chart-2)"
+            strokeWidth={2.5}
+            strokeDasharray="6 4"
+            dot={false}
+            activeDot={{ r: 5 }}
+          />
+        )}
       </LineChart>
     </ChartContainer>
   );

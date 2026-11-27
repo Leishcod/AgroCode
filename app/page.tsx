@@ -19,15 +19,15 @@ export default function HomeV0() {
       {/* Hero Section */}
       <div className="text-center max-w-3xl mx-auto mb-12">
         <Badge className="mb-4 bg-emerald-100 text-emerald-800 hover:bg-emerald-100 border-emerald-200 px-3 py-1">
-          Feria de Proyectos FIIS 2026-II · CC Núcleo
+          YakuSeguro · Feria de Proyectos FIIS 2026-II
         </Badge>
         <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
-          Seguro Paramétrico Agrícola <br />
-          <span className="text-emerald-600 bg-clip-text">ante El Niño Costero</span>
+          YakuSeguro <br />
+          <span className="text-emerald-600 bg-clip-text">Seguro paramétrico agrícola ante El Niño Costero</span>
         </h1>
         <p className="mt-4 text-lg text-slate-600">
-          Protección financiera automática para pequeños agricultores del norte del Perú (Piura).
-          Pago objetivo por índice de precipitación satelital con incentivos económicos por adaptación ambiental.
+          Pago automático por lluvia verificada y un incentivo actuarial que reduce umbrales cuando el productor adopta adaptación hídrica.
+          Calibrado para arroz cáscara en Piura con temporadas CHIRPS y estaciones SENAMHI.
         </p>
 
         {/* Storyline en 4 pasos */}
@@ -101,7 +101,7 @@ export default function HomeV0() {
             </Badge>
             <CardTitle className="text-xl font-bold text-slate-900">Simulador de Evento</CardTitle>
             <CardDescription className="text-slate-600">
-              ¿Cuándo y cuánto paga el seguro? Selecciona escenarios históricos de El Niño (débil, fuerte, extraordinario 2017) o personalizado.
+              ¿Cuándo y cuánto paga el seguro? Selecciona escenarios históricos CHIRPS, incluido El Niño Extraordinario 1997–98, o personaliza la lluvia.
             </CardDescription>
           </CardHeader>
           <CardContent>

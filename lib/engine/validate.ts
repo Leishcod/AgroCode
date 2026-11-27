@@ -6,7 +6,7 @@ export function validateSimulationInput(input: SimulationInput): SimulationInput
     : DEFAULT_SIMULATION_INPUT.strikeMm;
   const exitMm = isFiniteNumber(input.exitMm) && input.exitMm > strikeMm
     ? input.exitMm
-    : strikeMm + 50;
+    : strikeMm + 10;
 
   return {
     ...input,

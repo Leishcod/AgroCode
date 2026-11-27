@@ -21,9 +21,16 @@ export type SimulationResult = {
   activationProb: number;
   maxPayout: number; 
   adaptationDiscount: { amount: number; pct: number };
+  basePremium: number;
+  adaptedPremium: number;
+  adaptedExpectedPayout: number;
+  adaptedActivationProb: number;
+  adaptedStrikeMm: number;
+  adaptedExitMm: number;
   lossRatio: number; 
   breakEvenPolicies: number;
   payoutCurve: { rainMm: number; payout: number }[];
+  adaptedPayoutCurve: { rainMm: number; payout: number }[];
   dailyRain: { date: string; cumMm: number }[];
   payoutHistogram: { bin: number; count: number }[];
   tail: { var95: number; tvar95: number };
@@ -33,7 +40,7 @@ export type SimulationResult = {
 
 export const DEFAULT_SIMULATION_INPUT: SimulationInput = {
   zoneId: 'piura_medio',
-  cropId: 'mango',
+  cropId: 'arroz',
   hectares: 1,
   sumInsured: 2000,
   strikeMm: 140,

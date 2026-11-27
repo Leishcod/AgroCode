@@ -6,7 +6,7 @@ export default function NotFound() {
       <p className="text-sm font-semibold uppercase tracking-wider text-primary">Error 404</p>
       <h1 className="text-3xl font-bold text-foreground">No encontramos esta página</h1>
       <p className="max-w-md text-sm text-muted-foreground">
-        La dirección puede haber cambiado o no pertenece a AgroCode.
+        La dirección puede haber cambiado o no pertenece a YakuSeguro.
       </p>
       <Link
         href="/"

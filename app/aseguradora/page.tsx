@@ -39,6 +39,7 @@ export default function AseguradoraV3() {
   // Estrés catastrófico (Niño extraordinario donde pagan todas las pólizas al 100%)
   const catastrophicPayouts = result.maxPayout * policies;
   const catastrophicDeficit = catastrophicPayouts - totalPremiumCollected;
+  const catastrophicStressMultiple = totalPremiumCollected > 0 ? catastrophicPayouts / totalPremiumCollected : 0;
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
@@ -49,7 +50,7 @@ export default function AseguradoraV3() {
             <Badge className="bg-indigo-100 text-indigo-800 border-indigo-200">Vista V3</Badge>
             <span className="text-xs text-muted-foreground">Perfil Aseguradora / Cooperativa / Finanzas</span>
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Dashboard de la Aseguradora</h1>
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">YakuSeguro | Dashboard de la Aseguradora</h1>
           <p className="text-sm text-slate-600">
             Viabilidad comercial, punto de equilibrio operativo y pruebas de estrés financiero catastrófico.
           </p>
@@ -228,7 +229,7 @@ export default function AseguradoraV3() {
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg font-bold text-rose-950 flex items-center gap-2">
                   <ShieldAlert className="w-5 h-5 text-rose-600" />
-                  Prueba de Estrés: El Año Catastrófico (El Niño 2017)
+                  Prueba de Estrés: El Niño Extraordinario 1997–98 (487.6 mm)
                 </CardTitle>
                 <Badge className="bg-rose-600 text-white">Requiere Reaseguro</Badge>
               </div>
@@ -237,7 +238,7 @@ export default function AseguradoraV3() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid sm:grid-cols-3 gap-4 p-4 bg-white rounded-xl border border-rose-100">
+              <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 p-4 bg-white rounded-xl border border-rose-100">
                 <div>
                   <span className="text-xs text-muted-foreground block">Primas Recaudadas</span>
                   <span className="text-lg font-bold text-slate-900">{formatCurrency(totalPremiumCollected)}</span>
@@ -249,6 +250,10 @@ export default function AseguradoraV3() {
                 <div>
                   <span className="text-xs text-muted-foreground block">Déficit Financiero</span>
                   <span className="text-lg font-bold text-rose-600">-{formatCurrency(catastrophicDeficit)}</span>
+                </div>
+                <div>
+                  <span className="text-xs text-muted-foreground block">Pago máximo / primas anuales</span>
+                  <span className="text-lg font-bold text-rose-700">{catastrophicStressMultiple.toFixed(2)}×</span>
                 </div>
               </div>
 

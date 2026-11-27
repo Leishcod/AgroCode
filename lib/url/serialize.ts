@@ -36,8 +36,8 @@ export function deserializeSimulationInput(
     : searchParams;
   const input: Partial<SimulationInput> = {};
 
-  const strikeMm = readNumber(params, 'strikeMm', 300, 700);
-  const exitMm = readNumber(params, 'exitMm', 400, 900);
+  const strikeMm = readNumber(params, 'strikeMm', 80, 300);
+  const exitMm = readNumber(params, 'exitMm', (strikeMm ?? 80) + 10, 500);
   const sumInsured = readNumber(params, 'sumInsured', 500, 5000);
   const scenario = params.get('scenario');
   const drainage = readBoolean(params, 'drainage');
@@ -45,7 +45,7 @@ export function deserializeSimulationInput(
 
   if (strikeMm !== undefined) input.strikeMm = strikeMm;
   if (exitMm !== undefined) {
-    input.exitMm = Math.max(exitMm, (strikeMm ?? 0) + 50);
+    input.exitMm = Math.max(exitMm, (strikeMm ?? 0) + 10);
   }
   if (sumInsured !== undefined) input.sumInsured = sumInsured;
   if (scenario && scenarios.includes(scenario as (typeof scenarios)[number])) {

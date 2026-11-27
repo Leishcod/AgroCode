@@ -41,7 +41,7 @@ export default function CalculadoraV1() {
             <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200">Vista V1</Badge>
             <span className="text-xs text-muted-foreground">Perfil Agricultor / Productor</span>
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Calculadora del Agricultor</h1>
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">YakuSeguro | Calculadora del Agricultor</h1>
           <p className="text-sm text-slate-600">
             Cotiza tu prima anual y conoce exactamente cuánto recibirías según la lluvia acumulada en tu zona.
           </p>
@@ -82,7 +82,7 @@ export default function CalculadoraV1() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="piura_medio">Piura - Valle Medio (Chulucanas / Tambogrande)</SelectItem>
+                    <SelectItem value="piura_medio">Piura — Valle Medio</SelectItem>
                     <SelectItem value="tumbes_zarumilla">Tumbes - Zarumilla</SelectItem>
                     <SelectItem value="lambayeque_olmos">Lambayeque - Olmos / Motupe</SelectItem>
                   </SelectContent>
@@ -104,6 +104,7 @@ export default function CalculadoraV1() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value="arroz">Arroz cáscara</SelectItem>
                       <SelectItem value="mango">Mango Criollo/Kent</SelectItem>
                       <SelectItem value="banano">Banano Orgánico</SelectItem>
                       <SelectItem value="limon">Limón Sutil</SelectItem>
@@ -164,9 +165,9 @@ export default function CalculadoraV1() {
                   <span className="font-bold text-emerald-700">{formatMm(input.strikeMm)}</span>
                 </div>
                 <Slider
-                  min={300}
-                  max={700}
-                  step={10}
+                  min={80}
+                  max={300}
+                  step={5}
                   value={input.strikeMm}
                   aria-labelledby="strike-label"
                   onValueChange={(value) => setInput({ strikeMm: Array.isArray(value) ? value[0] : value })}
@@ -184,7 +185,7 @@ export default function CalculadoraV1() {
                 </div>
                 <Slider
                   min={input.strikeMm + 10}
-                  max={900}
+                  max={500}
                   step={10}
                   value={input.exitMm}
                   aria-labelledby="exit-label"
@@ -206,7 +207,9 @@ export default function CalculadoraV1() {
                   <Sprout className="w-5 h-5 text-emerald-700" />
                   3. Prácticas de Adaptación
                 </CardTitle>
-                <Badge className="bg-emerald-600 text-white text-[10px]">Descuento Activo</Badge>
+                <Badge className="bg-emerald-600 text-white text-[10px]">
+                  θ = {((input.adaptation.drainage ? 5 : 0) + (input.adaptation.cover ? 5 : 0))}%
+                </Badge>
               </div>
               <CardDescription className="text-emerald-800 text-xs">
                 Incentivo ambiental: reduce el riesgo de daño y abarata tu prima.
@@ -236,6 +239,18 @@ export default function CalculadoraV1() {
                   <span className="text-xs text-muted-foreground">Protege contra la erosión y la sedimentación del suelo.</span>
                 </div>
               </Label>
+            </CardContent>
+          </Card>
+
+          <Card className="border-blue-200 bg-blue-50/50 shadow-xs">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base font-bold flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-blue-700" /> Respaldo Científico
+              </CardTitle>
+              <CardDescription>Contrato calibrado preliminarmente con observaciones reales de Piura.</CardDescription>
+            </CardHeader>
+            <CardContent className="text-xs text-slate-700">
+              45 temporadas completas CHIRPS (1981–2026) y cuatro estaciones SENAMHI: Miraflores, Morropón, Mallares y Bernal. Cultivo piloto: arroz cáscara.
             </CardContent>
           </Card>
 
@@ -281,7 +296,7 @@ export default function CalculadoraV1() {
                 </span>
                 {result.adaptationDiscount.pct > 0 && (
                   <Badge className="bg-emerald-500 text-white font-bold border-none text-xs">
-                    ¡Ahorras {formatPct(result.adaptationDiscount.pct)}!
+                    ¡Ahorras {result.adaptationDiscount.pct.toFixed(2)}%!
                   </Badge>
                 )}
               </div>
@@ -324,7 +339,25 @@ export default function CalculadoraV1() {
                 data={result.payoutCurve}
                 strikeMm={input.strikeMm}
                 exitMm={input.exitMm}
+                adaptedData={result.adaptedPayoutCurve}
+                adaptedStrikeMm={result.adaptedStrikeMm}
+                adaptedExitMm={result.adaptedExitMm}
+                showAdapted={input.adaptation.drainage || input.adaptation.cover}
               />
+            </CardContent>
+          </Card>
+
+          <Card className="border-emerald-200 shadow-xs">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base font-bold">Con vs. Sin Adaptación</CardTitle>
+              <CardDescription>El desplazamiento actuarial eleva K y S según las prácticas activas.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-4 text-sm">
+              <div><span className="block text-xs text-muted-foreground">Base · K / S</span><strong>{formatMm(input.strikeMm)} / {formatMm(input.exitMm)}</strong><span className="block">Prima {formatCurrency(result.basePremium)}</span></div>
+              <div><span className="block text-xs text-muted-foreground">Adaptada · Kₐ / Sₐ</span><strong>{formatMm(result.adaptedStrikeMm)} / {formatMm(result.adaptedExitMm)}</strong><span className="block">Prima {formatCurrency(result.adaptedPremium)}</span></div>
+              <p className="col-span-2 border-t pt-3 text-xs text-slate-600">
+                Descuento δ: <strong>{result.adaptationDiscount.pct.toFixed(2)}%</strong> · Ahorro anual actual: <strong>{formatCurrency(result.adaptationDiscount.amount)}</strong> por {input.hectares} ha.
+              </p>
             </CardContent>
           </Card>
 
@@ -334,14 +367,14 @@ export default function CalculadoraV1() {
             <div className="text-sm">
               <span className="font-bold">Regla clara del seguro: </span>
               Si la lluvia acumulada entre diciembre y abril supera los {formatMm(input.strikeMm)}, recibirás indemnización
-              directa. Por ejemplo, con 500 mm recibirías{' '}
+              Con 170 mm, el pago parcial se calcula como L × ((170 − K) / (S − K)) ={' '}
               <span className="font-bold underline decoration-amber-500">
                 {formatCurrency(
                   result.maxPayout *
-                    Math.max(0, Math.min(1, (500 - input.strikeMm) / (input.exitMm - input.strikeMm)))
+                    Math.max(0, Math.min(1, (170 - input.strikeMm) / (input.exitMm - input.strikeMm)))
                 )}
               </span>
-              , sin peritajes de campo.
+              . En la temporada 2022–23 (205.7 mm), R ≥ S = {formatMm(input.exitMm)} y corresponde el pago total de {formatCurrency(result.maxPayout)}. Sin peritajes de campo.
             </div>
           </div>
 

@@ -40,16 +40,24 @@ export default function SimuladorV2() {
 
   const isTriggered = result.scenarioPayout > 0;
   const isFullPayout = result.scenarioPayout >= result.maxPayout;
+  const adaptationActive = input.adaptation.drainage || input.adaptation.cover;
+  const activeStrikeMm = adaptationActive ? result.adaptedStrikeMm : input.strikeMm;
+  const activeExitMm = adaptationActive ? result.adaptedExitMm : input.exitMm;
   const payoutForScenario = (rainMm: number) => input.sumInsured
-    * Math.max(0, Math.min(1, (rainMm - input.strikeMm) / (input.exitMm - input.strikeMm)));
-  const statusForScenario = (rainMm: number) => rainMm <= input.strikeMm
+    * Math.max(0, Math.min(1, (rainMm - activeStrikeMm) / (activeExitMm - activeStrikeMm)));
+  const payoutBreakdownForScenario = (rainMm: number) => rainMm <= activeStrikeMm
+    ? `R (${rainMm.toFixed(1)} mm) ≤ K (${activeStrikeMm.toFixed(1)} mm): pago S/ 0.`
+    : rainMm >= activeExitMm
+      ? `R (${rainMm.toFixed(1)} mm) ≥ S (${activeExitMm.toFixed(1)} mm): pago L = ${formatCurrency(input.sumInsured)}/ha.`
+      : `L × ((R − K) / (S − K)) = ${formatCurrency(input.sumInsured)} × ((${rainMm.toFixed(1)} − ${activeStrikeMm.toFixed(1)}) / (${activeExitMm.toFixed(1)} − ${activeStrikeMm.toFixed(1)})) = ${formatCurrency(payoutForScenario(rainMm))}/ha.`;
+  const statusForScenario = (rainMm: number) => rainMm <= activeStrikeMm
     ? 'Sin activación'
-    : rainMm >= input.exitMm
+    : rainMm >= activeExitMm
       ? 'Pago total'
       : 'Pago parcial';
-  const statusClassForScenario = (rainMm: number) => rainMm <= input.strikeMm
+  const statusClassForScenario = (rainMm: number) => rainMm <= activeStrikeMm
     ? 'text-slate-500'
-    : rainMm >= input.exitMm
+    : rainMm >= activeExitMm
       ? 'text-rose-600 font-bold'
       : 'text-emerald-600 font-semibold';
 
@@ -80,7 +88,7 @@ export default function SimuladorV2() {
             <Badge className="bg-blue-100 text-blue-800 border-blue-200">Vista V2</Badge>
             <span className="text-xs text-muted-foreground">Perfil Jurado / Simulación Climática</span>
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Simulador de Evento Climático</h1>
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">YakuSeguro | Simulador de Evento Climático</h1>
           <p className="text-sm text-slate-600">
             Pon a prueba el contrato activando escenarios históricos y evalúa la respuesta automática de pago.
           </p>
@@ -161,8 +169,8 @@ export default function SimuladorV2() {
                   Evolución Temporal de Precipitación Acumulada
                 </CardTitle>
                 <CardDescription>
-                  Umbral K: <strong className="text-emerald-700">{formatMm(input.strikeMm)}</strong> | Límite S:{' '}
-                  <strong>{formatMm(input.exitMm)}</strong>
+                  Umbral K: <strong className="text-emerald-700">{formatMm(activeStrikeMm)}</strong> | Límite S:{' '}
+                  <strong>{formatMm(activeExitMm)}</strong>
                 </CardDescription>
               </div>
 
@@ -188,22 +196,22 @@ export default function SimuladorV2() {
                   {/* Umbral K marker */}
                   <div
                     className="absolute top-0 bottom-0 w-0.5 bg-amber-500 z-20"
-                    style={{ left: `${(input.strikeMm / 900) * 100}%` }}
-                    title={`Umbral K: ${input.strikeMm} mm`}
+                    style={{ left: `${(activeStrikeMm / 900) * 100}%` }}
+                    title={`Umbral K: ${activeStrikeMm} mm`}
                   />
                   {/* Límite S marker */}
                   <div
                     className="absolute top-0 bottom-0 w-0.5 bg-rose-600 z-20"
-                    style={{ left: `${(input.exitMm / 900) * 100}%` }}
-                    title={`Límite S: ${input.exitMm} mm`}
+                    style={{ left: `${(activeExitMm / 900) * 100}%` }}
+                    title={`Límite S: ${activeExitMm} mm`}
                   />
 
                   {/* Barra de progreso */}
                   <div
                     className={`h-full transition-all duration-500 rounded-full ${
-                      currentCumMm >= input.exitMm
+                      currentCumMm >= activeExitMm
                         ? 'bg-rose-500'
-                        : currentCumMm >= input.strikeMm
+                        : currentCumMm >= activeStrikeMm
                         ? 'bg-emerald-500'
                         : 'bg-blue-500'
                     }`}
@@ -213,8 +221,8 @@ export default function SimuladorV2() {
 
                 <div className="flex justify-between text-xs text-muted-foreground px-1">
                   <span>0 mm (Dic)</span>
-                  <span className="text-amber-700 font-bold">K = {input.strikeMm} mm</span>
-                  <span className="text-rose-700 font-bold">S = {input.exitMm} mm</span>
+                  <span className="text-amber-700 font-bold">K = {activeStrikeMm.toFixed(1)} mm</span>
+                  <span className="text-rose-700 font-bold">S = {activeExitMm.toFixed(1)} mm</span>
                   <span>900 mm (Abr)</span>
                 </div>
               </div>
@@ -224,31 +232,43 @@ export default function SimuladorV2() {
                 <div>
                   <span className="text-xs uppercase font-bold text-slate-500">Estado al corte actual</span>
                   <p className="text-sm font-semibold text-slate-800">
-                    {currentCumMm >= input.exitMm
+                    {currentCumMm >= activeExitMm
                       ? '⚠️ Límite catastrófico alcanzado. Pago del 100% activado.'
-                      : currentCumMm >= input.strikeMm
+                      : currentCumMm >= activeStrikeMm
                       ? '✓ Umbral superado. Indemnización proporcional activada.'
                       : 'Condición normal. Aún por debajo del umbral de indemnización.'}
                   </p>
                 </div>
                 <Badge
                   className={
-                    currentCumMm >= input.strikeMm
+                    currentCumMm >= activeStrikeMm
                       ? 'bg-emerald-600 text-white'
                       : 'bg-slate-200 text-slate-700 hover:bg-slate-200'
                   }
                 >
-                  {currentCumMm >= input.strikeMm ? 'PAGO ACTIVADO' : 'SIN PAGO'}
+                  {currentCumMm >= activeStrikeMm ? 'PAGO ACTIVADO' : 'SIN PAGO'}
                 </Badge>
               </div>
               <div className="mt-6 border-t pt-5">
                 <h3 className="mb-3 text-sm font-semibold text-slate-800">Precipitación acumulada por fecha</h3>
                 <DailyRainChart
                   data={result.dailyRain}
-                  strikeMm={input.strikeMm}
-                  exitMm={input.exitMm}
+                  strikeMm={activeStrikeMm}
+                  exitMm={activeExitMm}
                 />
               </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-emerald-200 shadow-xs">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base font-bold">Con vs. Sin Adaptación</CardTitle>
+              <CardDescription>La prima mostrada responde a la distribución de pagos con umbrales base o adaptados.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-4 text-sm">
+              <div><span className="block text-xs text-muted-foreground">Base · K / S</span><strong>{formatMm(input.strikeMm)} / {formatMm(input.exitMm)}</strong><span className="block">Prima {formatCurrency(result.basePremium)} por póliza</span></div>
+              <div><span className="block text-xs text-muted-foreground">Adaptada · Kₐ / Sₐ</span><strong>{formatMm(result.adaptedStrikeMm)} / {formatMm(result.adaptedExitMm)}</strong><span className="block">Prima {formatCurrency(result.adaptedPremium)} por póliza</span></div>
+              <p className="col-span-2 border-t pt-3 text-xs text-slate-600">δ = {result.adaptationDiscount.pct.toFixed(2)}% · Ahorro anual de la cartera: {formatCurrency((result.basePremium - result.adaptedPremium) * (input.portfolio?.policies ?? 1000))}.</p>
             </CardContent>
           </Card>
 
@@ -267,7 +287,8 @@ export default function SimuladorV2() {
                       <th className="py-2.5 px-3">Lluvia</th>
                       <th className="py-2.5 px-3">Pago / ha</th>
                       <th className="py-2.5 px-3">Total Cartera ({formatNumber(input.portfolio?.policies ?? 1000)} pólizas)</th>
-                      <th className="py-2.5 px-3">Estado</th>
+                      <th className="py-2.5 px-3">Estado frente a K/S</th>
+                      <th className="py-2.5 px-3">Desglose del pago</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y text-slate-700">
@@ -277,6 +298,7 @@ export default function SimuladorV2() {
                       <td className="py-2.5 px-3">{formatCurrency(payoutForScenario(scenarios[0].rainMm))}</td>
                       <td className="py-2.5 px-3">{formatCurrency(payoutForScenario(scenarios[0].rainMm) * (input.portfolio?.policies ?? 1000))}</td>
                       <td className={`py-2.5 px-3 ${statusClassForScenario(scenarios[0].rainMm)}`}>{statusForScenario(scenarios[0].rainMm)}</td>
+                      <td className="py-2.5 px-3 text-xs">{payoutBreakdownForScenario(scenarios[0].rainMm)}</td>
                     </tr>
                     <tr className={input.scenario === 'nino_debil' ? 'bg-blue-50/60 font-semibold' : ''}>
                       <td className="py-2.5 px-3">Niño Débil</td>
@@ -286,6 +308,7 @@ export default function SimuladorV2() {
                       </td>
                       <td className="py-2.5 px-3">{formatCurrency(payoutForScenario(scenarios[1].rainMm) * (input.portfolio?.policies ?? 1000))}</td>
                       <td className={`py-2.5 px-3 ${statusClassForScenario(scenarios[1].rainMm)}`}>{statusForScenario(scenarios[1].rainMm)}</td>
+                      <td className="py-2.5 px-3 text-xs">{payoutBreakdownForScenario(scenarios[1].rainMm)}</td>
                     </tr>
                     <tr className={input.scenario === 'nino_fuerte' ? 'bg-blue-50/60 font-semibold' : ''}>
                       <td className="py-2.5 px-3">Niño Fuerte</td>
@@ -295,6 +318,7 @@ export default function SimuladorV2() {
                       </td>
                       <td className="py-2.5 px-3">{formatCurrency(payoutForScenario(scenarios[2].rainMm) * (input.portfolio?.policies ?? 1000))}</td>
                       <td className={`py-2.5 px-3 ${statusClassForScenario(scenarios[2].rainMm)}`}>{statusForScenario(scenarios[2].rainMm)}</td>
+                      <td className="py-2.5 px-3 text-xs">{payoutBreakdownForScenario(scenarios[2].rainMm)}</td>
                     </tr>
                     <tr className={input.scenario === 'extraordinario' ? 'bg-blue-50/60 font-semibold' : ''}>
                       <td className="py-2.5 px-3">{scenarios[3].name}</td>
@@ -302,6 +326,7 @@ export default function SimuladorV2() {
                       <td className="py-2.5 px-3">{formatCurrency(payoutForScenario(scenarios[3].rainMm))}</td>
                       <td className="py-2.5 px-3 text-rose-700 font-bold">{formatCurrency(payoutForScenario(scenarios[3].rainMm) * (input.portfolio?.policies ?? 1000))}</td>
                       <td className={`py-2.5 px-3 ${statusClassForScenario(scenarios[3].rainMm)}`}>{statusForScenario(scenarios[3].rainMm)}</td>
+                      <td className="py-2.5 px-3 text-xs">{payoutBreakdownForScenario(scenarios[3].rainMm)}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -323,7 +348,7 @@ export default function SimuladorV2() {
               </div>
               <div className="text-4xl font-extrabold my-2">{formatCurrency(result.scenarioPayout)}</div>
               <p className="text-xs text-emerald-100">
-                La precipitación del escenario superó el umbral acordado de {formatMm(input.strikeMm)}.
+                La precipitación del escenario superó el umbral acordado de {formatMm(activeStrikeMm)}.
               </p>
               <div className="mt-4 pt-3 border-t border-emerald-500 text-xs space-y-1">
                 <div className="flex justify-between">
@@ -344,7 +369,7 @@ export default function SimuladorV2() {
               </div>
               <div className="text-3xl font-extrabold my-2">S/ 0.00</div>
               <p className="text-xs text-slate-400">
-                La lluvia acumulada no superó los {formatMm(input.strikeMm)}. Esta temporada la cosecha no sufrió exceso hídrico severo.
+                La lluvia acumulada no superó los {formatMm(activeStrikeMm)}. Esta temporada la cosecha no sufrió exceso hídrico severo.
               </p>
             </div>
           )}
@@ -353,7 +378,7 @@ export default function SimuladorV2() {
           <Card className="border-slate-200 shadow-xs">
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-bold">Impacto de la Cartera</CardTitle>
-              <CardDescription>Escenario aplicado a 1,000 productores</CardDescription>
+              <CardDescription>Escenario aplicado a {formatNumber(input.portfolio?.policies ?? 1000)} pólizas</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>

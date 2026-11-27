@@ -11,7 +11,17 @@ export { PIURA_RAINFALL_CALIBRATION } from '@/lib/engine/calibration';
 export function calculateMockSimulation(input: SimulationInput): SimulationResult {
   const validatedInput = validateSimulationInput(input);
   const payoutModel = calculatePayoutModel(validatedInput);
-  const premium = calculatePremium(validatedInput, payoutModel.payoutHistogram);
+  const basePremium = calculatePremium(validatedInput, payoutModel.payoutHistogram);
+  const adaptedPremium = calculatePremium(validatedInput, payoutModel.adaptedPayoutHistogram);
+  const adaptationActive = validatedInput.adaptation.drainage || validatedInput.adaptation.cover;
+  const premium = adaptationActive ? adaptedPremium : basePremium;
+  const discountAmount = Math.max(0, basePremium.premium - adaptedPremium.premium);
+  const adaptationDiscount = {
+    amount: adaptationActive ? discountAmount : 0,
+    pct: adaptationActive && basePremium.premium > 0
+      ? (discountAmount / basePremium.premium) * 100
+      : 0,
+  };
   const fixedCost = validatedInput.portfolio?.fixedCost ?? 60000;
   const variableCost = validatedInput.portfolio?.variableCost ?? 20;
   const unitContribution = premium.premium - premium.expectedPayout - variableCost;
@@ -25,14 +35,21 @@ export function calculateMockSimulation(input: SimulationInput): SimulationResul
     activationProb: roundCurrency(premium.activationProb),
     maxPayout: roundCurrency(payoutModel.maxPayout),
     adaptationDiscount: {
-      amount: roundCurrency(premium.adaptationDiscount.amount),
-      pct: premium.adaptationDiscount.pct,
+      amount: roundCurrency(adaptationDiscount.amount),
+      pct: roundCurrency(adaptationDiscount.pct),
     },
+    basePremium: roundCurrency(basePremium.premium),
+    adaptedPremium: roundCurrency(adaptedPremium.premium),
+    adaptedExpectedPayout: roundCurrency(adaptedPremium.expectedPayout),
+    adaptedActivationProb: roundCurrency(adaptedPremium.activationProb),
+    adaptedStrikeMm: payoutModel.adaptedStrikeMm,
+    adaptedExitMm: payoutModel.adaptedExitMm,
     lossRatio: roundCurrency(premium.lossRatio),
     breakEvenPolicies,
     payoutCurve: payoutModel.payoutCurve,
+    adaptedPayoutCurve: payoutModel.adaptedPayoutCurve,
     dailyRain: payoutModel.dailyRain,
-    payoutHistogram: payoutModel.payoutHistogram,
+    payoutHistogram: adaptationActive ? payoutModel.adaptedPayoutHistogram : payoutModel.payoutHistogram,
     tail: {
       var95: roundCurrency(premium.tail.var95),
       tvar95: roundCurrency(premium.tail.tvar95),

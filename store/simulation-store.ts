@@ -75,7 +75,7 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
 
     // Regla de validación: S (exitMm) debe ser estrictamente mayor que K (strikeMm)
     if (updated.exitMm <= updated.strikeMm) {
-      updated.exitMm = updated.strikeMm + 50;
+      updated.exitMm = updated.strikeMm + 10;
     }
 
     if (inputsAreEqual(current, updated)) return;

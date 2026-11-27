@@ -23,21 +23,18 @@ export function calculatePremium(
   const safetyAmount = input.safetyLoading * statistics.standardDeviation;
   const technicalPremium = statistics.expectedPayout + safetyAmount;
   const grossPremium = technicalPremium / (1 - input.expenseRatio);
-  const adaptationPct = getAdaptationDiscount(input);
-  const discountAmount = grossPremium * adaptationPct / 100;
-  const premium = grossPremium - discountAmount;
+  const premium = grossPremium;
   const expenseAmount = grossPremium - technicalPremium;
 
   return {
     ...statistics,
     premium,
-    adaptationDiscount: { amount: discountAmount, pct: adaptationPct },
+    adaptationDiscount: { amount: 0, pct: 0 },
     lossRatio: premium > 0 ? (statistics.expectedPayout / premium) * 100 : 0,
     premiumBreakdown: [
       { label: 'Pago esperado a productores', value: statistics.expectedPayout },
       { label: 'Recargo de seguridad (λ)', value: safetyAmount },
       { label: 'Gastos operativos', value: expenseAmount },
-      { label: 'Descuento por adaptación', value: -discountAmount },
     ],
   };
 }
@@ -110,11 +107,4 @@ function weightedTailMean(
   }
 
   return weightedTailPayout / (totalCount * (1 - quantile));
-}
-
-function getAdaptationDiscount(input: SimulationInput): number {
-  const { drainage, cover } = input.adaptation;
-  if (drainage && cover) return 15;
-  if (drainage || cover) return 10;
-  return 0;
 }
