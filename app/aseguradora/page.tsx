@@ -107,7 +107,7 @@ export default function AseguradoraV3() {
             </div>
           </CardHeader>
           <CardContent className="p-4 pt-0 text-xs text-slate-500">
-            Mínimo para cubrir costos fijos ({formatCurrency(fixedCost)})
+            Pólizas mínimas para cubrir costos fijos · F = {formatCurrency(fixedCost)}
           </CardContent>
         </Card>
       </div>

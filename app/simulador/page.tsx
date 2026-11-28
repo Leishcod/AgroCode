@@ -103,6 +103,13 @@ export default function SimuladorV2() {
         </Link>
       </div>
 
+      <div className="mb-6 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-950">
+        <p className="font-semibold">Índice Oceánico ICEN y probabilidad de activación</p>
+        <p className="mt-1 text-xs leading-relaxed">
+          En las temporadas Piura calibradas, la probabilidad estimada de superar el umbral base K = 140 mm aumenta con el calentamiento del Pacífico: <strong>3.15%</strong> en Neutro/frío, <strong>27.64%</strong> en Cálido débil/moderado y <strong>43.92%</strong> en Cálido fuerte/extraordinario. Son estimaciones por régimen, no un pronóstico en vivo.
+        </p>
+      </div>
+
       {/* Selector de Escenarios Segmentado */}
       <div className="mb-8">
         <Label id="scenario-tabs-label" className="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-2">

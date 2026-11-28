@@ -117,10 +117,12 @@ El desplegable **Parámetros Técnicos Avanzados** muestra el slider **Recargo d
 - **Pago Máximo:** el límite de indemnización para las hectáreas configuradas.
 - **Pago Esperado:** promedio estimado de pagos por póliza en la distribución simulada; no es una promesa de pago individual.
 - **Prob. Activación:** porcentaje estimado de temporadas simuladas en las que hay algún pago.
+- Bajo los indicadores de **Pago Esperado** y **Prob. Activación** aparecen equivalencias en lenguaje cotidiano: promedio anual por cobertura y temporadas aproximadas por cada 50.
+- **Evidencia Histórica en Piura:** cuenta en cuántas de las 45 temporadas CHIRPS se habría activado o completado el pago con los umbrales actuales, y muestra cuatro temporadas emblemáticas con su indemnización según la configuración.
 - **Curva de indemnización:** eje horizontal = lluvia acumulada; eje vertical = pago. Antes de K el pago es cero; entre K y S aumenta en proporción; en S alcanza L (por hectárea y escalado por hectáreas). Las líneas verticales marcan K y S.
 - **Curva con adaptación:** al activar una práctica, el gráfico muestra las curvas base y adaptada para comparar directamente el desplazamiento de K/S a Kₐ/Sₐ.
 - **Con vs. Sin Adaptación:** compara K/S y primas de ambos contratos, e indica el descuento actuarial δ y el ahorro.
-- **Regla clara del seguro:** muestra un ejemplo de pago calculado para 500 mm con los controles actuales.
+- **Regla clara del seguro:** calcula un punto medio entre K y S para ilustrar un pago parcial y una lluvia que alcanza S para mostrar el pago total; ambos ejemplos cambian al mover los controles o activar adaptación.
 - **Resumen del Contrato Paramétrico:** resume índice, ventana diciembre–abril, K, S y modalidad de pago prevista.
 - **Aviso de riesgo de base:** recuerda que el índice de una zona puede diferir de la lluvia o daño en una parcela concreta.
 
@@ -143,6 +145,8 @@ Las pestañas seleccionan la lluvia estacional de referencia:
 Para las tres temporadas de El Niño, la lluvia histórica supera S = 200 mm y activa el pago completo de **S/ 2,000/ha** con L = S/ 2,000/ha. A 1 ha coincide con el pago mostrado; si se cambian hectáreas, el pago total escala con ellas.
 
 El selector refleja valores históricos incorporados. El ICEN se utiliza en la calibración por regímenes climáticos; la demo histórica no consulta un pronóstico en vivo.
+
+La banda **Índice Oceánico ICEN y probabilidad de activación** resume la excedencia estimada de K = 140 mm en los tres regímenes: 3.15% en neutro/frío, 27.64% en cálido débil/moderado y 43.92% en cálido fuerte/extraordinario. Son probabilidades históricas estimadas, no pronósticos.
 
 #### Reproducción, barra y gráfico
 

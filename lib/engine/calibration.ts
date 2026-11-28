@@ -31,6 +31,65 @@ export const PIURA_RAINFALL_CALIBRATION = {
   ],
 } as const;
 
+export type PiuraIcenRegime =
+  | 'Neutro o frío'
+  | 'Cálido débil o moderado'
+  | 'Cálido fuerte o extraordinario';
+
+export type PiuraSeasonalObservation = {
+  seasonYear: number;
+  rainMm: number;
+  icenRegime: PiuraIcenRegime;
+};
+
+export const PIURA_HISTORICAL_SEASONS = [
+  { seasonYear: 1982, rainMm: 25.516065, icenRegime: 'Neutro o frío' },
+  { seasonYear: 1983, rainMm: 180.606504, icenRegime: 'Cálido fuerte o extraordinario' },
+  { seasonYear: 1984, rainMm: 100.017238, icenRegime: 'Neutro o frío' },
+  { seasonYear: 1985, rainMm: 23.19366, icenRegime: 'Neutro o frío' },
+  { seasonYear: 1986, rainMm: 33.03484, icenRegime: 'Neutro o frío' },
+  { seasonYear: 1987, rainMm: 138.102071, icenRegime: 'Cálido débil o moderado' },
+  { seasonYear: 1988, rainMm: 24.281241, icenRegime: 'Cálido débil o moderado' },
+  { seasonYear: 1989, rainMm: 61.120316, icenRegime: 'Neutro o frío' },
+  { seasonYear: 1990, rainMm: 24.666595, icenRegime: 'Neutro o frío' },
+  { seasonYear: 1991, rainMm: 32.826382, icenRegime: 'Neutro o frío' },
+  { seasonYear: 1992, rainMm: 104.968641, icenRegime: 'Cálido débil o moderado' },
+  { seasonYear: 1993, rainMm: 154.222359, icenRegime: 'Cálido débil o moderado' },
+  { seasonYear: 1994, rainMm: 55.577099, icenRegime: 'Neutro o frío' },
+  { seasonYear: 1995, rainMm: 59.890619, icenRegime: 'Cálido débil o moderado' },
+  { seasonYear: 1996, rainMm: 27.593951, icenRegime: 'Neutro o frío' },
+  { seasonYear: 1997, rainMm: 35.129971, icenRegime: 'Cálido fuerte o extraordinario' },
+  { seasonYear: 1998, rainMm: 487.609364, icenRegime: 'Cálido fuerte o extraordinario' },
+  { seasonYear: 1999, rainMm: 136.322948, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2000, rainMm: 61.261091, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2001, rainMm: 90.400836, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2002, rainMm: 118.677019, icenRegime: 'Cálido débil o moderado' },
+  { seasonYear: 2003, rainMm: 33.954473, icenRegime: 'Cálido débil o moderado' },
+  { seasonYear: 2004, rainMm: 20.797743, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2005, rainMm: 34.150925, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2006, rainMm: 99.787842, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2007, rainMm: 31.485038, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2008, rainMm: 104.012568, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2009, rainMm: 76.808403, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2010, rainMm: 59.436721, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2011, rainMm: 54.811186, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2012, rainMm: 110.913797, icenRegime: 'Cálido débil o moderado' },
+  { seasonYear: 2013, rainMm: 52.451772, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2014, rainMm: 62.563541, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2015, rainMm: 61.982898, icenRegime: 'Cálido fuerte o extraordinario' },
+  { seasonYear: 2016, rainMm: 139.00438, icenRegime: 'Cálido fuerte o extraordinario' },
+  { seasonYear: 2017, rainMm: 281.435181, icenRegime: 'Cálido débil o moderado' },
+  { seasonYear: 2018, rainMm: 48.48838, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2019, rainMm: 115.700132, icenRegime: 'Cálido débil o moderado' },
+  { seasonYear: 2020, rainMm: 50.844666, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2021, rainMm: 86.940345, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2022, rainMm: 49.685649, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2023, rainMm: 205.733543, icenRegime: 'Cálido fuerte o extraordinario' },
+  { seasonYear: 2024, rainMm: 81.173327, icenRegime: 'Cálido fuerte o extraordinario' },
+  { seasonYear: 2025, rainMm: 91.684681, icenRegime: 'Neutro o frío' },
+  { seasonYear: 2026, rainMm: 97.164231, icenRegime: 'Neutro o frío' },
+] as const satisfies readonly PiuraSeasonalObservation[];
+
 export function sampleCalibratedRainfall(sampleSize: number): number[] {
   const regimes = PIURA_RAINFALL_CALIBRATION.regimes;
   const allocations = [

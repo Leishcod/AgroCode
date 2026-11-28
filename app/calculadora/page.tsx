@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Slider } from '@/components/ui/slider';
 import { PayoutCurveChart } from '@/components/simulation-charts';
 import { formatCurrency, formatMm, formatPct } from '@/lib/format';
+import { PIURA_HISTORICAL_SEASONS } from '@/lib/engine/calibration';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -23,6 +24,19 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
+const zoneLabels: Record<string, string> = {
+  piura_medio: 'Piura — Valle Medio',
+  tumbes_zarumilla: 'Tumbes — Zarumilla',
+  lambayeque_olmos: 'Lambayeque — Olmos / Motupe',
+};
+
+const cropLabels: Record<string, string> = {
+  arroz: 'Arroz cáscara',
+  mango: 'Mango Criollo/Kent',
+  banano: 'Banano Orgánico',
+  limon: 'Limón Sutil',
+};
+
 export default function CalculadoraV1() {
   const { input, result, setInput, toggleAdaptation } = useSimulationStore(useShallow((state) => ({
     input: state.input,
@@ -30,6 +44,30 @@ export default function CalculadoraV1() {
     setInput: state.setInput,
     toggleAdaptation: state.toggleAdaptation,
   })));
+  const adaptationActive = input.adaptation.drainage || input.adaptation.cover;
+  const activeStrikeMm = adaptationActive ? result.adaptedStrikeMm : input.strikeMm;
+  const activeExitMm = adaptationActive ? result.adaptedExitMm : input.exitMm;
+  const payoutAtActiveThresholds = (rainMm: number) => result.maxPayout
+    * Math.max(0, Math.min(1, (rainMm - activeStrikeMm) / (activeExitMm - activeStrikeMm)));
+  const activeHistoricalActivations = PIURA_HISTORICAL_SEASONS.filter(
+    (season) => season.rainMm > activeStrikeMm,
+  ).length;
+  const activeHistoricalFullPayouts = PIURA_HISTORICAL_SEASONS.filter(
+    (season) => season.rainMm >= activeExitMm,
+  ).length;
+  const examplePartialMm = Math.round(activeStrikeMm + (activeExitMm - activeStrikeMm) / 2);
+  const examplePartialPayout = payoutAtActiveThresholds(examplePartialMm);
+  const examplePartialPct = activeExitMm > activeStrikeMm
+    ? ((examplePartialMm - activeStrikeMm) / (activeExitMm - activeStrikeMm)) * 100
+    : 0;
+  const exampleTotalMm = Math.max(206, activeExitMm);
+  const exampleTotalPayout = payoutAtActiveThresholds(exampleTotalMm);
+  const emblematicSeasons = [
+    { label: 'Extraordinario 1997–98', rainMm: 487.6 },
+    { label: 'Niño Fuerte 2016–17', rainMm: 281.4 },
+    { label: 'Niño Costero 2022–23', rainMm: 205.7 },
+    { label: 'Temporada normal promedio', rainMm: 89.47 },
+  ];
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   return (
@@ -79,7 +117,7 @@ export default function CalculadoraV1() {
                   }}
                 >
                   <SelectTrigger aria-labelledby="zone-label">
-                    <SelectValue />
+                    <SelectValue>{(value: string | null) => value ? zoneLabels[value] ?? 'Selecciona una zona' : 'Selecciona una zona'}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="piura_medio">Piura — Valle Medio</SelectItem>
@@ -101,7 +139,7 @@ export default function CalculadoraV1() {
                     }}
                   >
                     <SelectTrigger aria-labelledby="crop-label">
-                      <SelectValue />
+                      <SelectValue>{(value: string | null) => value ? cropLabels[value] ?? 'Selecciona un cultivo' : 'Selecciona un cultivo'}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="arroz">Arroz cáscara</SelectItem>
@@ -254,6 +292,26 @@ export default function CalculadoraV1() {
             </CardContent>
           </Card>
 
+          <Card className="border-amber-200 bg-amber-50/60 shadow-xs">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base font-bold">Evidencia Histórica en Piura (1981–2026)</CardTitle>
+              <CardDescription>Conteo directo de las 45 temporadas completas CHIRPS Dic–Abr con los umbrales activos.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm text-slate-700">
+              <p>
+                Con estos umbrales, el seguro habría activado indemnización en <strong>{activeHistoricalActivations} de {PIURA_HISTORICAL_SEASONS.length}</strong> temporadas reales; en <strong>{activeHistoricalFullPayouts}</strong> habría pagado el 100%.
+              </p>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                {emblematicSeasons.map((season) => (
+                  <li key={season.label} className="flex justify-between gap-2 border-t border-amber-200 py-1.5">
+                    <span>{season.label} ({season.rainMm.toFixed(1)} mm)</span>
+                    <strong className="whitespace-nowrap">{formatCurrency(payoutAtActiveThresholds(season.rainMm))}</strong>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+
           {/* Panel Avanzado Plegable */}
           <div className="border rounded-xl p-4 bg-white">
             <button
@@ -320,10 +378,14 @@ export default function CalculadoraV1() {
                 <div>
                   <span className="text-xs text-emerald-300 block">Pago Esperado</span>
                   <span className="text-lg font-bold">{formatCurrency(result.expectedPayout)}</span>
+                  <span className="mt-0.5 block text-[10px] text-emerald-100">Promedio anual estimado por cobertura</span>
                 </div>
                 <div>
                   <span className="text-xs text-emerald-300 block">Prob. Activación</span>
                   <span className="text-lg font-bold">{formatPct(result.activationProb)}</span>
+                  <span className="mt-0.5 block text-[10px] text-emerald-100">
+                    Equivale a ~{Math.max(1, Math.round((result.activationProb / 100) * 50))} de cada 50 temporadas
+                  </span>
                 </div>
               </div>
             </div>
@@ -342,7 +404,7 @@ export default function CalculadoraV1() {
                 adaptedData={result.adaptedPayoutCurve}
                 adaptedStrikeMm={result.adaptedStrikeMm}
                 adaptedExitMm={result.adaptedExitMm}
-                showAdapted={input.adaptation.drainage || input.adaptation.cover}
+                showAdapted={adaptationActive}
               />
             </CardContent>
           </Card>
@@ -366,15 +428,12 @@ export default function CalculadoraV1() {
             <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <div className="text-sm">
               <span className="font-bold">Regla clara del seguro: </span>
-              Si la lluvia acumulada entre diciembre y abril supera los {formatMm(input.strikeMm)}, recibirás indemnización
-              Con 170 mm, el pago parcial se calcula como L × ((170 − K) / (S − K)) ={' '}
+              Si la lluvia acumulada supera el umbral activo {formatMm(activeStrikeMm)}, recibirás indemnización.
+              En {examplePartialMm} mm, el punto medio entre K y S ({examplePartialPct.toFixed(1)}% de L), el cálculo es L × ((R − K) / (S − K)) ={' '}
               <span className="font-bold underline decoration-amber-500">
-                {formatCurrency(
-                  result.maxPayout *
-                    Math.max(0, Math.min(1, (170 - input.strikeMm) / (input.exitMm - input.strikeMm)))
-                )}
+                {formatCurrency(examplePartialPayout)}
               </span>
-              . En la temporada 2022–23 (205.7 mm), R ≥ S = {formatMm(input.exitMm)} y corresponde el pago total de {formatCurrency(result.maxPayout)}. Sin peritajes de campo.
+              . Con {exampleTotalMm.toFixed(1)} mm, R alcanza S = {formatMm(activeExitMm)} y corresponde el pago total de {formatCurrency(exampleTotalPayout)}. Sin peritajes de campo.
             </div>
           </div>
 
