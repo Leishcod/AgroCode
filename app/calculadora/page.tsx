@@ -13,6 +13,7 @@ import { formatCurrency, formatMm, formatPct } from '@/lib/format';
 import { PIURA_HISTORICAL_SEASONS } from '@/lib/engine/calibration';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { RoleGuard } from '@/components/role-guard';
 import {
   ShieldCheck,
   Sprout,
@@ -20,7 +21,8 @@ import {
   AlertCircle,
   ArrowRight,
   Info,
-  ChevronDown
+  ChevronDown,
+  UserCheck
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -71,28 +73,28 @@ export default function CalculadoraV1() {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200">Vista V1</Badge>
-            <span className="text-xs text-muted-foreground">Perfil Agricultor / Productor</span>
+    <RoleGuard allowedRoles={['agricultor']} roleName="Agricultor / Productor" roleIcon="🌾">
+      <div className="container mx-auto px-4 py-8 max-w-7xl">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200">Vista V1 Exclusiva</Badge>
+              <span className="text-xs text-muted-foreground">Perfil: Productor / Asesor de Campo</span>
+            </div>
+            <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">YakuSeguro | Calculadora del Agricultor</h1>
+            <p className="text-sm text-slate-600">
+              Cotiza tu prima anual y conoce exactamente cuánto recibirías según la lluvia acumulada en tu zona.
+            </p>
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">YakuSeguro | Calculadora del Agricultor</h1>
-          <p className="text-sm text-slate-600">
-            Cotiza tu prima anual y conoce exactamente cuánto recibirías según la lluvia acumulada en tu zona.
-          </p>
-        </div>
 
-        <Link
-          href="/simulador"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors shadow-xs"
-        >
-          <span>Simular un evento</span>
-          <ArrowRight className="w-4 h-4" />
-        </Link>
-      </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold flex items-center gap-1.5">
+              <UserCheck className="w-3.5 h-3.5" />
+              Sesión: Productor Agrícola
+            </span>
+          </div>
+        </div>
 
       <div className="grid lg:grid-cols-12 gap-8">
         {/* Panel izquierdo: Controles (350-380px aprox, lg:col-span-5) */}
@@ -478,22 +480,19 @@ export default function CalculadoraV1() {
             </CardContent>
           </Card>
 
-          {/* Enlaces de continuación */}
+          {/* Enlaces contextuales */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-            <Link href="/metodologia" className="text-xs text-emerald-700 hover:underline font-semibold flex items-center gap-1">
-              ¿Cómo se calcula actuarialmente la prima? <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <span className="text-xs text-muted-foreground">
+              Para consultar otros escenarios o el estado de cartera, cambia de rol en la barra superior.
+            </span>
 
-            <Link
-              href="/simulador"
-              className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-colors flex items-center justify-center gap-2"
-            >
-              <span>Ver cómo pagaría en El Niño (V2)</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            <span className="text-xs text-emerald-800 font-bold bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+              ✓ Cobertura Simulada Lista
+            </span>
           </div>
         </div>
       </div>
     </div>
+    </RoleGuard>
   );
 }

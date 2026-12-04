@@ -27,11 +27,8 @@ export default function RootLayout({
         </Suspense>
         <main className="flex-1">{children}</main>
         <footer className="border-t bg-card py-4 text-center text-xs text-muted-foreground">
-          <div className="container mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-            <span>YakuSeguro — Seguro Paramétrico Agrícola Calibrado (Piura, Perú)</span>
-            <span className="text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
-              Calibración empírica preliminar · 45 temporadas CHIRPS
-            </span>
+          <div className="container mx-auto px-4 flex items-center justify-center">
+            <span>Proyecto: Seguro Paramétrico Agrícola</span>
           </div>
         </footer>
       </body>

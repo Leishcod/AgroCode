@@ -10,12 +10,14 @@ import { formatCurrency, formatMm, formatNumber } from '@/lib/format';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { RoleGuard } from '@/components/role-guard';
 import {
   CloudRain,
   Play,
   CheckCircle,
   ArrowRight,
-  Sliders
+  Sliders,
+  Scale
 } from 'lucide-react';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -80,28 +82,28 @@ export default function SimuladorV2() {
   const currentDailyDate = result.dailyRain[currentStepIndex]?.date ?? '30 Abr';
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Badge className="bg-blue-100 text-blue-800 border-blue-200">Vista V2</Badge>
-            <span className="text-xs text-muted-foreground">Perfil Jurado / Simulación Climática</span>
+    <RoleGuard allowedRoles={['jurado']} roleName="Jurado Evaluador / Simulación" roleIcon="⚖️">
+      <div className="container mx-auto px-4 py-8 max-w-7xl">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <Badge className="bg-blue-100 text-blue-800 border-blue-200">Vista V2 Exclusiva</Badge>
+              <span className="text-xs text-muted-foreground">Perfil: Jurado Calificador / Auditoría</span>
+            </div>
+            <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">YakuSeguro | Simulador de Evento Climático</h1>
+            <p className="text-sm text-slate-600">
+              Pon a prueba el contrato activando escenarios históricos y evalúa la respuesta automática de pago.
+            </p>
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">YakuSeguro | Simulador de Evento Climático</h1>
-          <p className="text-sm text-slate-600">
-            Pon a prueba el contrato activando escenarios históricos y evalúa la respuesta automática de pago.
-          </p>
-        </div>
 
-        <Link
-          href="/aseguradora"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors shadow-xs"
-        >
-          <span>Ver impacto en aseguradora (V3)</span>
-          <ArrowRight className="w-4 h-4" />
-        </Link>
-      </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs px-3 py-1.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-bold flex items-center gap-1.5">
+              <Scale className="w-3.5 h-3.5" />
+              Sesión: Jurado / Auditoría
+            </span>
+          </div>
+        </div>
 
       <div className="mb-6 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-950">
         <p className="font-semibold">Índice Oceánico ICEN y probabilidad de activación</p>
@@ -410,5 +412,6 @@ export default function SimuladorV2() {
         </div>
       </div>
     </div>
+    </RoleGuard>
   );
 }

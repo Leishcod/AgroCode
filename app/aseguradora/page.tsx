@@ -8,13 +8,14 @@ import { PayoutHistogramChart } from '@/components/simulation-charts';
 import { formatCurrency, formatNumber, formatPct } from '@/lib/format';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { RoleGuard } from '@/components/role-guard';
 import {
   ShieldAlert,
   Coins,
   Scale,
   Users,
   CheckCircle2,
-  ArrowRight
+  Building2
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -42,28 +43,28 @@ export default function AseguradoraV3() {
   const catastrophicStressMultiple = totalPremiumCollected > 0 ? catastrophicPayouts / totalPremiumCollected : 0;
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Badge className="bg-indigo-100 text-indigo-800 border-indigo-200">Vista V3</Badge>
-            <span className="text-xs text-muted-foreground">Perfil Aseguradora / Cooperativa / Finanzas</span>
+    <RoleGuard allowedRoles={['aseguradora']} roleName="Aseguradora / Entidad Financiera" roleIcon="🏢">
+      <div className="container mx-auto px-4 py-8 max-w-7xl">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <Badge className="bg-indigo-100 text-indigo-800 border-indigo-200">Vista V3 Exclusiva</Badge>
+              <span className="text-xs text-muted-foreground">Perfil: Aseguradora / Cooperativa / Finanzas</span>
+            </div>
+            <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">YakuSeguro | Dashboard de la Aseguradora</h1>
+            <p className="text-sm text-slate-600">
+              Viabilidad comercial, punto de equilibrio operativo y pruebas de estrés financiero catastrófico.
+            </p>
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">YakuSeguro | Dashboard de la Aseguradora</h1>
-          <p className="text-sm text-slate-600">
-            Viabilidad comercial, punto de equilibrio operativo y pruebas de estrés financiero catastrófico.
-          </p>
-        </div>
 
-        <Link
-          href="/metodologia"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-colors shadow-xs"
-        >
-          <span>Metodología actuarial (V4)</span>
-          <ArrowRight className="w-4 h-4" />
-        </Link>
-      </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold flex items-center gap-1.5">
+              <Building2 className="w-3.5 h-3.5" />
+              Sesión: Aseguradora
+            </span>
+          </div>
+        </div>
 
       {/* KPI Cards de Cartera */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -333,5 +334,6 @@ export default function AseguradoraV3() {
         </div>
       </div>
     </div>
+    </RoleGuard>
   );
 }

@@ -1,6 +1,9 @@
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { HelpCircle, Database, ShieldAlert, Cpu } from 'lucide-react';
+import { RoleGuard } from '@/components/role-guard';
 
 const glossary = [
   { term: 'Seguro Paramétrico', desc: 'Contrato donde la indemnización se activa automáticamente cuando un índice objetivo e independiente (ej. lluvia acumulada) cruza un umbral prefijado, sin requerir peritajes de campo ni evaluación de daños individuales.' },
@@ -19,7 +22,8 @@ const glossary = [
 
 export default function MetodologiaV4() {
   return (
-    <div className="container mx-auto px-4 py-8 max-w-5xl">
+    <RoleGuard allowedRoles={['jurado', 'aseguradora']} roleName="Jurado Evaluador / Aseguradora" roleIcon="📖">
+      <div className="container mx-auto px-4 py-8 max-w-5xl">
       {/* Header */}
       <div className="mb-10 text-center sm:text-left">
         <div className="flex items-center gap-2 mb-1 justify-center sm:justify-start">
@@ -182,5 +186,6 @@ g         : proporción de gastos operativos`}
         </Card>
       </div>
     </div>
+    </RoleGuard>
   );
 }

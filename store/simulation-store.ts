@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import { SimulationInput, SimulationResult, DEFAULT_SIMULATION_INPUT } from '@/lib/api/contract';
 import { calculateMockSimulation } from '@/lib/engine';
 
+export type UserRole = 'agricultor' | 'aseguradora' | 'jurado' | null;
+
 interface SimulationState {
   input: SimulationInput;
   result: SimulationResult;
@@ -9,8 +11,11 @@ interface SimulationState {
   isRecalculating: boolean;
   demoModeActive: boolean;
   demoStep: number;
+  activeRole: UserRole;
   
   // Actions
+  setRole: (role: UserRole) => void;
+  logoutRole: () => void;
   setInput: (partial: Partial<SimulationInput>) => void;
   setScenario: (scenario: SimulationInput['scenario']) => void;
   toggleAdaptation: (key: keyof SimulationInput['adaptation']) => void;
@@ -62,12 +67,43 @@ function inputsAreEqual(left: SimulationInput, right: SimulationInput): boolean 
 
 const initialSimulation = calculateTimedSimulation(DEFAULT_SIMULATION_INPUT);
 
+const getInitialRole = (): UserRole => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const saved = localStorage.getItem('agrocode_active_role');
+    if (saved === 'agricultor' || saved === 'aseguradora' || saved === 'jurado') {
+      return saved;
+    }
+  } catch {}
+  return null;
+};
+
 export const useSimulationStore = create<SimulationState>((set, get) => ({
   input: DEFAULT_SIMULATION_INPUT,
   ...initialSimulation,
   isRecalculating: false,
   demoModeActive: false,
   demoStep: 0,
+  activeRole: getInitialRole(),
+
+  setRole: (role) => {
+    if (typeof window !== 'undefined') {
+      try {
+        if (role) localStorage.setItem('agrocode_active_role', role);
+        else localStorage.removeItem('agrocode_active_role');
+      } catch {}
+    }
+    set({ activeRole: role });
+  },
+
+  logoutRole: () => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem('agrocode_active_role');
+      } catch {}
+    }
+    set({ activeRole: null, demoModeActive: false });
+  },
 
   setInput: (partial) => {
     const current = get().input;

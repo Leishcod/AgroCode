@@ -1,44 +1,57 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useSimulationStore } from '@/store/simulation-store';
 import { useShallow } from 'zustand/react/shallow';
-import { CloudRain, PlayCircle, BarChart3, BookOpen, LayoutDashboard, Presentation, RotateCcw, Copy, Check, Menu, X } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { serializeSimulationInput } from '@/lib/url/serialize';
-import { useState } from 'react';
-
-const navItems = [
-  { href: '/', label: 'Inicio', icon: LayoutDashboard },
-  { href: '/calculadora', label: 'V1: Calculadora', icon: CloudRain },
-  { href: '/simulador', label: 'V2: Simulador', icon: PlayCircle },
-  { href: '/aseguradora', label: 'V3: Aseguradora', icon: BarChart3 },
-  { href: '/metodologia', label: 'V4: Metodología', icon: BookOpen },
-];
+import {
+  CloudRain,
+  PlayCircle,
+  BarChart3,
+  BookOpen,
+  LogOut,
+  UserCheck,
+  Building2,
+  Scale
+} from 'lucide-react';
 
 export function Navbar() {
   const pathname = usePathname();
-  const { input, demoModeActive, toggleDemoMode, reset } = useSimulationStore(useShallow((state) => ({
-    input: state.input,
-    demoModeActive: state.demoModeActive,
-    toggleDemoMode: state.toggleDemoMode,
-    reset: state.reset,
-  })));
-  const [linkCopied, setLinkCopied] = useState(false);
+  const router = useRouter();
 
-  const copySimulationLink = async () => {
-    const url = new URL(window.location.href);
-    url.search = serializeSimulationInput(input, url.searchParams).toString();
+  const { activeRole, logoutRole } = useSimulationStore(
+    useShallow((state) => ({
+      activeRole: state.activeRole,
+      logoutRole: state.logoutRole,
+    }))
+  );
 
-    try {
-      await navigator.clipboard.writeText(url.toString());
-      setLinkCopied(true);
-      window.setTimeout(() => setLinkCopied(false), 2000);
-    } catch {
-      setLinkCopied(false);
-    }
+  const handleLogout = () => {
+    logoutRole();
+    router.push('/');
   };
+
+  // Rutas contextuales permitidas estrictamente según el rol
+  const getRoleRoutes = () => {
+    if (activeRole === 'agricultor') {
+      return [{ href: '/calculadora', label: 'V1: Calculadora del Agricultor', icon: CloudRain }];
+    }
+    if (activeRole === 'jurado') {
+      return [
+        { href: '/simulador', label: 'V2: Simulador de Evento', icon: PlayCircle },
+        { href: '/metodologia', label: 'V4: Metodología', icon: BookOpen },
+      ];
+    }
+    if (activeRole === 'aseguradora') {
+      return [
+        { href: '/aseguradora', label: 'V3: Dashboard Aseguradora', icon: BarChart3 },
+        { href: '/metodologia', label: 'V4: Metodología', icon: BookOpen },
+      ];
+    }
+    return [];
+  };
+
+  const allowedRoutes = getRoleRoutes();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -46,114 +59,77 @@ export function Navbar() {
         {/* Logo / Brand */}
         <Link href="/" className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-bold text-lg shadow-sm">
-            YS
+            AC
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold tracking-tight text-foreground text-lg">YakuSeguro</span>
-              <Badge variant="outline" className="text-[10px] text-emerald-600 border-emerald-300 bg-emerald-50">
-                Piura · FIIS 2026-II
-              </Badge>
-            </div>
-            <p className="text-xs text-muted-foreground hidden sm:block">Seguro paramétrico agrícola calibrado</p>
+            <span className="font-bold tracking-tight text-foreground text-lg block leading-tight">AgroCode</span>
+            <p className="text-xs text-muted-foreground">CC Núcleo</p>
           </div>
         </Link>
 
-        {/* 5 Vistas Navigation */}
-        <nav className="hidden 2xl:flex items-center gap-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                  isActive
-                    ? 'bg-emerald-50 text-emerald-900 border border-emerald-200 shadow-xs'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                }`}
-              >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-emerald-600' : 'text-muted-foreground'}`} />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+        {/* Zona Central: Navegación Restringida por Rol */}
+        <div className="hidden lg:flex items-center gap-2">
+          {activeRole ? (
+            <div className="flex items-center gap-2 bg-slate-100/80 p-1.5 rounded-xl border border-slate-200">
+              {/* Badge del Rol Activo */}
+              {activeRole === 'agricultor' && (
+                <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold shadow-xs">
+                  <UserCheck className="w-3.5 h-3.5 text-emerald-700" />
+                  <span>Rol: Agricultor</span>
+                </div>
+              )}
+              {activeRole === 'jurado' && (
+                <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-100 text-blue-900 border border-blue-300 text-xs font-bold shadow-xs">
+                  <Scale className="w-3.5 h-3.5 text-blue-700" />
+                  <span>Rol: Jurado Evaluador</span>
+                </div>
+              )}
+              {activeRole === 'aseguradora' && (
+                <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-100 text-indigo-900 border border-indigo-300 text-xs font-bold shadow-xs">
+                  <Building2 className="w-3.5 h-3.5 text-indigo-700" />
+                  <span>Rol: Aseguradora</span>
+                </div>
+              )}
 
-        <MobileNav pathname={pathname} />
+              {/* Pestañas permitidas solo para ese rol */}
+              <nav className="flex items-center gap-1 ml-1 border-l pl-2">
+                {allowedRoutes.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
+                        isActive
+                          ? 'bg-white text-slate-900 border shadow-xs'
+                          : 'text-muted-foreground hover:bg-white/60 hover:text-foreground'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+          ) : null}
+        </div>
 
-        {/* Acciones: Demo & Reset */}
-        <div className="flex items-center gap-1 sm:gap-2">
-          <button
-            type="button"
-            onClick={copySimulationLink}
-            title="Copiar enlace de simulación"
-            aria-label="Copiar enlace de simulación"
-            className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            {linkCopied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
-            <span className="hidden sm:inline xl:hidden">{linkCopied ? 'Copiado' : 'Enlace'}</span>
-            <span className="hidden xl:inline">{linkCopied ? 'Enlace copiado' : 'Copiar enlace'}</span>
-          </button>
-
-          <button
-            onClick={reset}
-            title="Restablecer valores"
-            className="p-2 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-colors"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-
-          <button
-            onClick={toggleDemoMode}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
-              demoModeActive
-                ? 'bg-amber-500 text-white border-amber-600 shadow-md ring-2 ring-amber-300'
-                : 'border-input hover:bg-accent text-foreground'
-            }`}
-          >
-            <Presentation className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">{demoModeActive ? 'Modo Demo: ON' : 'Modo Demo (15 min)'}</span>
-          </button>
+        {/* Acciones del Extremo Derecho: Únicamente Cambiar Rol */}
+        <div className="flex items-center gap-2">
+          {activeRole && (
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-bold transition-all shadow-xs"
+              title="Cerrar sesión de rol y volver a inicio"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Cambiar Rol</span>
+            </button>
+          )}
         </div>
       </div>
     </header>
-  );
-}
-
-function MobileNav({ pathname }: { pathname: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="relative 2xl:hidden">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls="mobile-navigation"
-        aria-label={open ? 'Cerrar navegación' : 'Abrir navegación'}
-        onClick={() => setOpen(!open)}
-        className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
-      >
-        {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-      </button>
-      {open && (
-        <nav id="mobile-navigation" className="absolute left-0 top-12 z-50 w-64 rounded-xl border bg-background p-2 shadow-lg">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium ${isActive ? 'bg-emerald-50 text-emerald-900' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
-              >
-                <Icon className="h-4 w-4" />{item.label}
-              </Link>
-            );
-          })}
-        </nav>
-      )}
-    </div>
   );
 }
